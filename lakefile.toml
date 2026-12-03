@@ -6,5 +6,6 @@ name = "BatteriesCell"
 
 [[require]]
 name = "batteries"
-git = "https://github.com/leanprover-community/batteries"
-rev = "nightly-testing"
+git = "https://github.com/leanprover/downstream-lean4"
+rev = "green"
+subDir = "batteries"
