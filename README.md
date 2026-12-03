@@ -20,8 +20,16 @@ the "Batteries Cell Network" section of the Batteries README for the current lis
      `BatteriesCell` with your own names, and update `defaultTargets` to match;
    - rename `BatteriesCell.lean` to the new library's root module.
 
-   Keep the `batteries` requirement: `rev = "main"` on `main` and `rev = "nightly-testing"` on
-   `nightly-testing`.
+   Keep the `batteries` requirement as it is on each branch: Batteries `main` on `main`, and the
+   copy of Batteries in [leanprover/downstream-lean4][downstream] on `nightly-testing`:
+
+   ```toml
+   [[require]]
+   name = "batteries"
+   git = "https://github.com/leanprover/downstream-lean4"
+   rev = "green"
+   subDir = "batteries"
+   ```
 
 4. Replace this README with one describing your cell, including how to require it:
 
@@ -37,15 +45,19 @@ Keep the GitHub workflows as they are: they are what keeps the cell in step with
 ## Branches and workflows
 
 The `main` branch builds against Batteries `main` and its Lean toolchain. The `nightly-testing`
-branch builds against Batteries `nightly-testing` and the latest Lean nightly toolchain.
+branch builds against the copy of Batteries in [leanprover/downstream-lean4][downstream], at its
+`green` branch, and the Lean nightly toolchain of that branch. Requirements on other cells use
+their `nightly-testing` branches.
 
 - **CI Pipeline** (`ci-pipeline.yml`) builds every pull request to `main` or `nightly-testing`.
 - **CD Pipeline** (`cd-pipeline.yml`) builds every push to `main` or `nightly-testing`. After a
   successful build on `main`, it merges `main` into `nightly-testing`, keeping the
-  `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` of `nightly-testing`.
+  `lean-toolchain` and `lake-manifest.json` of `nightly-testing`. It takes the `lakefile.toml` of
+  `main`, but keeps the source (`git`, `rev` and `subDir`) of each requirement of
+  `nightly-testing`.
 - **Update Nightly Toolchain** (`update-nightly-testing-toolchain.yml`) runs daily. When the
-  toolchain of Batteries `nightly-testing` changes, it updates the toolchain and manifest of
-  `nightly-testing` and pushes the result.
+  toolchain of the `green` branch of downstream-lean4 changes, it updates the toolchain and
+  manifest of `nightly-testing` and pushes the result.
 - **Update Main Toolchain** (`update-main-toolchain.yml`) runs daily. When the toolchain of
   Batteries `main` changes, it merges `nightly-testing` into a new branch, sets the toolchain to
   match Batteries `main`, keeps the `main` lakefile, and opens a pull request to `main`. Changes
@@ -56,4 +68,5 @@ branch builds against Batteries `nightly-testing` and the latest Lean nightly to
 
 All workflows can also be started by hand from the Actions tab.
 
+[downstream]: https://github.com/leanprover/downstream-lean4
 [pat]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
