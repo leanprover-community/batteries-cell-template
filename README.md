@@ -8,7 +8,8 @@ the "Batteries Cell Network" section of the Batteries README for the current lis
 ## Creating a cell
 
 1. Click "Use this template" and turn on the "Include all branches" option, so that the new
-   repository gets both the `main` and `nightly-testing` branches.
+   repository gets both the `main` and `nightly-testing` branches. It also gets a copy of the
+   template's `cell-info` branch, which the first CD Pipeline run on each branch overwrites.
 
 2. [Create a fine-grained personal access token][pat] with access to the new repository and with
    read and write permissions for contents, pull requests and workflows. Save it as a repository
@@ -40,7 +41,16 @@ the "Batteries Cell Network" section of the Batteries README for the current lis
    rev = "main"
    ```
 
-Keep the GitHub workflows as they are: they are what keeps the cell in step with Batteries.
+5. Register the cell with the [cell monitor][monitor] by opening a pull request that adds an
+   entry for it to [`cells.toml`][cells-toml] there:
+
+   ```toml
+   [[cell]]
+   repo = "your-org/your-cell"
+   ```
+
+Keep the GitHub workflows as they are: they are what keeps the cell in step with Batteries and
+what the cell monitor reads.
 
 ## Branches and workflows
 
@@ -54,19 +64,62 @@ their `nightly-testing` branches.
   successful build on `main`, it merges `main` into `nightly-testing`, keeping the
   `lean-toolchain` and `lake-manifest.json` of `nightly-testing`. It takes the `lakefile.toml` of
   `main`, but keeps the source (`git`, `rev` and `subDir`) of each requirement of
-  `nightly-testing`.
+  `nightly-testing`. After every successful build, it also publishes the cell's info for the
+  [cell monitor](#cell-monitor) to the `cell-info` branch.
 - **Update Nightly Toolchain** (`update-nightly-testing-toolchain.yml`) runs daily. When the
-  toolchain of the `green` branch of downstream-lean4 changes, it updates the toolchain and
-  manifest of `nightly-testing` and pushes the result.
+  toolchain of the `green` branch of downstream-lean4 changes, or when a requirement's branch has
+  moved past the revision in the manifest, it updates the toolchain and manifest of
+  `nightly-testing` and pushes the result.
 - **Update Main Toolchain** (`update-main-toolchain.yml`) runs daily. When the toolchain of
   Batteries `main` changes, it merges `nightly-testing` into a new branch, sets the toolchain to
   match Batteries `main`, keeps the `main` lakefile, and opens a pull request to `main`. Changes
   needed to adapt to a new toolchain can therefore be made on `nightly-testing` ahead of time.
+  When only a requirement's branch has moved, it opens a pull request that updates the manifest.
+  The CI Pipeline merges these pull requests once they build.
+
+Neither update workflow ever moves the toolchain down, and the CI Pipeline fails any pull request
+that would.
 - **Build** (`build.yml`) is the shared build job, run with `--wfail` so that warnings fail the
   build. Every default target is built, so include your test library in `defaultTargets` if you
   want CI to run your tests.
 
 All workflows can also be started by hand from the Actions tab.
 
+## Cell monitor
+
+The [cell monitor][monitor] checks every few hours that the cells registered in its
+[`cells.toml`][cells-toml] are up to date and can be used together, without building any of
+them. Its README shows the current status of each cell on `main` and on `nightly-testing`. On
+each branch, a cell should:
+
+- be on the expected toolchain: that of Batteries `main` for `main`, and that of the `green`
+  branch of downstream-lean4 for `nightly-testing`;
+- have a successful CD Pipeline run at the head of the branch;
+- pin each requirement at the current head of the branch it tracks;
+- agree with the other cells on the revision of every package they share;
+- not define a module or a public declaration that another cell also defines. Two cells may both
+  have a theorem of the same name if its statement is the same, since Lean accepts that on import.
+
+The monitor gets this from what the cell publishes: its `lean-toolchain`, its
+`lake-manifest.json`, its CD Pipeline runs, and the files on its `cell-info` branch. After each
+successful build, the `publish-cell-info` job of the CD Pipeline runs
+[`.github/cell_info.lean`](.github/cell_info.lean) on the cell's own modules and pushes two
+files for the branch to `cell-info`:
+
+- `<branch>.json`: the commit, the CD run, the toolchain, the manifest packages and the list of
+  modules;
+- `<branch>.decls.txt`: the public declarations, one per line, with a hash of the statement of
+  each theorem.
+
+This job never fails the CD Pipeline. If it can't publish, the previous files stay in place and
+the monitor reports them as out of date. Don't delete or protect the `cell-info` branch, and
+don't edit it by hand.
+
+Usually nothing needs to be done when the monitor reports a problem, because the update
+workflows fix a stale toolchain or requirement within a day. A failed CD Pipeline run or a clash
+with another cell needs a fix in the cell.
+
+[cells-toml]: https://github.com/fgdorais/batteries-cell-monitor/blob/main/cells.toml
 [downstream]: https://github.com/leanprover/downstream-lean4
+[monitor]: https://github.com/fgdorais/batteries-cell-monitor
 [pat]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
