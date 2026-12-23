@@ -32,6 +32,9 @@ the "Batteries Cell Network" section of the Batteries README for the current lis
    subDir = "batteries"
    ```
 
+   For a [half-cell](#half-cells), remove the `batteries` requirement from `lakefile.toml` on
+   both branches instead, and the `import Batteries` from the root module.
+
 4. Replace this README with one describing your cell, including how to require it:
 
    ```toml
@@ -52,12 +55,28 @@ the "Batteries Cell Network" section of the Batteries README for the current lis
 Keep the GitHub workflows as they are: they are what keeps the cell in step with Batteries and
 what the cell monitor reads.
 
+## Half-cells
+
+A half-cell is a cell that doesn't require Batteries, such as a library with no use for it or
+one that Batteries itself might someday require. It is set up and run exactly like any other
+cell, with the same branches, workflows and registration with the cell monitor, and its
+toolchains still follow Batteries: Batteries `main` on `main`, and the `green` branch of
+downstream-lean4 on `nightly-testing`. That keeps every cell on the same toolchain, so a cell
+that requires a half-cell together with Batteries can always build. A half-cell that followed
+the newest Lean nightly instead could use names that the `green` toolchain doesn't have yet,
+and break the `nightly-testing` branch of every cell that requires it.
+
+A half-cell becomes a full cell by adding the `batteries` requirement. Since it doesn't import
+Batteries, its own build can't catch a declaration that clashes with one in Batteries: that
+only shows up in a cell that imports both. Its requirements on other packages should be
+half-cells too, or follow the same toolchains.
+
 ## Branches and workflows
 
 The `main` branch builds against Batteries `main` and its Lean toolchain. The `nightly-testing`
 branch builds against the copy of Batteries in [leanprover/downstream-lean4][downstream], at its
-`green` branch, and the Lean nightly toolchain of that branch. Requirements on other cells use
-their `nightly-testing` branches.
+`green` branch, and the Lean nightly toolchain of that branch. A half-cell takes only the
+toolchains. Requirements on other cells use their `nightly-testing` branches.
 
 - **CI Pipeline** (`ci-pipeline.yml`) builds every pull request to `main` or `nightly-testing`.
 - **CD Pipeline** (`cd-pipeline.yml`) builds every push to `main` or `nightly-testing`. After a
