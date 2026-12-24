@@ -85,11 +85,11 @@ toolchains. Requirements on other cells use their `nightly-testing` branches.
   `main`, but keeps the source (`git`, `rev` and `subDir`) of each requirement of
   `nightly-testing`. After every successful build, it also publishes the cell's info for the
   [cell monitor](#cell-monitor) to the `cell-info` branch.
-- **Update Nightly Toolchain** (`update-nightly-testing-toolchain.yml`) runs daily. When the
+- **Update Nightly Toolchain** (`update-nightly-testing-toolchain.yml`) runs every two hours. When the
   toolchain of the `green` branch of downstream-lean4 changes, or when a requirement's branch has
   moved past the revision in the manifest, it updates the toolchain and manifest of
   `nightly-testing` and pushes the result.
-- **Update Main Toolchain** (`update-main-toolchain.yml`) runs daily. When the toolchain of
+- **Update Main Toolchain** (`update-main-toolchain.yml`) runs every two hours. When the toolchain of
   Batteries `main` changes, it merges `nightly-testing` into a new branch, sets the toolchain to
   match Batteries `main`, keeps the `main` lakefile, and opens a pull request to `main`. Changes
   needed to adapt to a new toolchain can therefore be made on `nightly-testing` ahead of time.
@@ -97,7 +97,10 @@ toolchains. Requirements on other cells use their `nightly-testing` branches.
   The CI Pipeline merges these pull requests once they build.
 
 Neither update workflow ever moves the toolchain down, and the CI Pipeline fails any pull request
-that would.
+that would. Both wait for the cells that the cell requires: until each of them has built the tip of
+its branch and has reached the toolchain of Batteries `main` (or of `green`), a run does nothing,
+so that a cell always updates after the cells it requires. The main update also leaves an open
+update pull request alone once someone has pushed a commit of their own to it.
 - **Build** (`build.yml`) is the shared build job, run with `--wfail` so that warnings fail the
   build. Every default target is built, so include your test library in `defaultTargets` if you
   want CI to run your tests.
