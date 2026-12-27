@@ -141,7 +141,7 @@ Usually nothing needs to be done when the monitor reports a problem, because the
 workflows fix a stale toolchain or requirement within a day. A failed CD Pipeline run or a clash
 with another cell needs a fix in the cell.
 
-[cells-toml]: https://github.com/fgdorais/batteries-cell-monitor/blob/main/cells.toml
+[cells-toml]: https://github.com/leanprover-community/batteries-cell-monitor/blob/main/cells.toml
 [downstream]: https://github.com/leanprover/downstream-lean4
-[monitor]: https://github.com/fgdorais/batteries-cell-monitor
+[monitor]: https://github.com/leanprover-community/batteries-cell-monitor
 [pat]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token
