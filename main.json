@@ -2,15 +2,15 @@
  "schema": 1,
  "repo": "leanprover-community/batteries-cell-template",
  "branch": "main",
- "sha": "957f0ca1aac888db34d920ce36db16313c2722a4",
- "run": "https://github.com/leanprover-community/batteries-cell-template/actions/runs/51935419528",
- "time": "2026-12-26T10:36:28+00:00",
+ "sha": "2a9bdcc7723abc742f69bbbcb3b0029829bf4b2b",
+ "run": "https://github.com/leanprover-community/batteries-cell-template/actions/runs/52045214398",
+ "time": "2026-12-27T02:37:10+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
    "name": "batteries",
    "url": "https://github.com/leanprover-community/batteries",
-   "rev": "5da06888b1dbd455c80946ed0e5cf438795979c5",
+   "rev": "97fa5e85a88651f01e40fbb8613d39a77ef35f39",
    "inputRev": "main",
    "subDir": null
   }
