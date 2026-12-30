@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "leanprover-community/batteries-cell-template",
  "branch": "nightly-testing",
- "sha": "e9307828de70861cb3d841a1a5f4ca529339df31",
- "run": "https://github.com/leanprover-community/batteries-cell-template/actions/runs/52804233422",
- "time": "2026-12-30T17:40:02+00:00",
+ "sha": "0e386d37195892e02ed7c493f57af31aa1a787ba",
+ "run": "https://github.com/leanprover-community/batteries-cell-template/actions/runs/52814856066",
+ "time": "2026-12-30T18:39:25+00:00",
  "toolchain": "leanprover/lean4:nightly-2026-12-29",
  "packages": [
   {
